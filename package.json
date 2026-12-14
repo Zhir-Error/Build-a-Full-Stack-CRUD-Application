@@ -5,7 +5,9 @@
   "workspaces": ["packages/client", "packages/server"],
   "scripts": {
     "dev": "concurrently -k -n SERVER,CLIENT -c auto \"npm run dev --workspace @taskflow/server\" \"npm run dev --workspace @taskflow/client\"",
+    "start": "npm run start --workspace @taskflow/server",
     "db:migrate": "npm run db:migrate --workspace @taskflow/server",
+    "db:seed": "npm run db:seed --workspace @taskflow/server",
     "test": "npm test --workspace @taskflow/server",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
