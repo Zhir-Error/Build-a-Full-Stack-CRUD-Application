@@ -1,4 +1,4 @@
-# TaskFlow — Full-Stack CRUD Application
+# Taskflow — Full-Stack CRUD Application
 
 A full-stack task manager built for **Codveda Internship — Level 3 (Advanced), Task 1**. The application demonstrates complete Create, Read, Update, and Delete (CRUD) operations using a React frontend, an Express REST API, and PostgreSQL persistence.
 
@@ -7,6 +7,7 @@ A full-stack task manager built for **Codveda Internship — Level 3 (Advanced),
 - Create tasks with a title, description, status, priority, and optional due date.
 - View tasks in a responsive dashboard.
 - Edit existing tasks and update their details.
+- Mark tasks as completed or move them back to the to-do list.
 - Delete tasks with a confirmation step.
 - Search tasks by title or description.
 - Filter tasks by status and priority.
@@ -20,21 +21,27 @@ A full-stack task manager built for **Codveda Internship — Level 3 (Advanced),
 | Layer | Technology |
 | --- | --- |
 | Frontend | React 19, Vite |
-| Styling | CSS3, responsive layouts |
-| Backend | Node.js, Express 5 |
+| Styling | CSS3, responsive layouts and reduced-motion support |
+| Backend | Node.js 24+, Express 5 |
 | API | REST, JSON |
-| Database | PostgreSQL |
+| Database | PostgreSQL 17 |
 | Validation | Zod |
 | Database access | node-postgres (pg), parameterized SQL |
 | Security | Helmet, CORS allowlist, API rate limiting, JSON size limit |
 | Testing | Node.js test runner, Supertest |
+| Local database | Docker Compose |
+
+The backend uses an explicit repository layer and parameterized SQL instead of an ORM. This keeps the CRUD queries visible and makes the database behavior easier to learn.
 
 ## Project structure
 
-```text
+~~~text
 Build-a-Full-Stack-CRUD-Application/
 ├── .env.example
 ├── .gitignore
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── docker-compose.yml
 ├── package.json
 ├── README.md
@@ -45,9 +52,14 @@ Build-a-Full-Stack-CRUD-Application/
     │   ├── vite.config.js
     │   └── src/
     │       ├── App.jsx
-    │       ├── api/tasks.js
+    │       ├── api/
+    │       │   └── tasks.js
     │       ├── components/
-    │       ├── hooks/useTasks.js
+    │       │   ├── TaskForm.jsx
+    │       │   ├── TaskItem.jsx
+    │       │   └── TaskList.jsx
+    │       ├── hooks/
+    │       │   └── useTasks.js
     │       ├── main.jsx
     │       └── styles.css
     └── server/
@@ -55,165 +67,195 @@ Build-a-Full-Stack-CRUD-Application/
         ├── src/
         │   ├── app.js
         │   ├── config/
+        │       └── env.js
         │   ├── db/
+        │   │   ├── migrations/
+        │   │   │   └── 001_create_tasks.sql
+        │   │   ├── migrate.js
+        │   │   └── pool.js
         │   ├── middleware/
+        │   │   └── errorHandler.js
         │   ├── repositories/
+        │   │   └── taskRepository.js
         │   ├── routes/
-        │   ├── server.js
-        │   └── validators/
+        │   │   └── tasks.js
+        │   ├── validators/
+        │   │   └── taskSchemas.js
+        │   └── server.js
         └── test/
-```
+            └── tasks.test.js
+~~~
 
 ## Requirements
 
-- Node.js 20.19+ or 22.12+ (Node.js 22 or newer is recommended).
-- npm 10 or newer.
-- Docker Desktop with Docker Compose, or a locally installed PostgreSQL 16+ server.
-- Git (optional, for cloning the repository).
+- Node.js 24 LTS or a newer supported LTS release.
+- npm (included with Node.js).
+- Docker Desktop with Docker Compose, or a locally installed PostgreSQL server.
+- Git (for cloning the repository).
 
 Check the installed tools:
 
-```bash
+~~~cmd
 node --version
 npm --version
 docker --version
 docker compose version
-```
+~~~
 
 ## Run the application on Windows
 
-The following commands work in Windows Command Prompt or PowerShell. Run them from the repository root.
+The following steps use Windows Command Prompt. Run commands from the repository root.
 
 ### 1. Download the project
 
-Clone the repository:
+Open Command Prompt:
 
-```bash
+~~~cmd
+mkdir D:\Projects
+cd /d D:\Projects
 git clone https://github.com/Zhir-Error/Build-a-Full-Stack-CRUD-Application.git
 cd Build-a-Full-Stack-CRUD-Application
-```
+~~~
 
 Alternatively, open the repository on GitHub, select **Code → Download ZIP**, extract the archive, and open the extracted project folder.
 
 ### 2. Configure environment variables
 
-Copy the example file to `.env` in the repository root.
+Copy the example file to .env in the repository root.
 
-Windows Command Prompt:
-
-```cmd
+~~~cmd
 copy .env.example .env
-```
+~~~
 
-PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-The example values are intended for local development only. Change credentials and configure TLS appropriately for a hosted database.
+The example values are for local development only. Do not use the example password in a hosted environment.
 
 ### 3. Start PostgreSQL
 
-The included Docker Compose configuration starts a local PostgreSQL database:
+Start Docker Desktop, then run:
 
-```bash
+~~~cmd
 docker compose up -d db
-```
+~~~
 
-Check that the database is running:
+Check the database container:
 
-```bash
+~~~cmd
 docker compose ps
-```
+~~~
 
-To use an existing PostgreSQL server instead, update `DATABASE_URL` in `.env` with its connection details and skip the Docker step.
+Wait until the PostgreSQL health check reports healthy.
+
+To use a PostgreSQL server installed outside Docker, skip this step and update DATABASE_URL in the root .env file with your own database connection string.
 
 ### 4. Install dependencies
 
-Run this command from the repository root:
+From the repository root:
 
-```bash
+~~~cmd
 npm install
-```
+~~~
 
-npm installs the dependencies for both workspace packages.
+npm installs dependencies for both workspace packages: the React client and the Express server.
 
 ### 5. Create the database tables
 
-Run the included migration:
-
-```bash
+~~~cmd
 npm run db:migrate
-```
+~~~
 
-Optionally insert demonstration tasks:
-
-```bash
-npm run db:seed
-```
-
-The seed command does not add duplicate sample records when the task table already contains data.
+The migration creates the tasks table and a schema migration history table. An already-applied migration is not executed again.
 
 ### 6. Start the frontend and backend
 
-```bash
+~~~cmd
 npm run dev
-```
+~~~
 
-Open the Vite frontend:
+Open the React application:
 
 - Frontend: http://localhost:5173
 - API health check: http://localhost:4000/api/health
 - Tasks endpoint: http://localhost:4000/api/tasks
 
-The Vite development server proxies `/api` requests to Express. Keep the terminal open while using the application.
+The root development command starts the API and Vite client together. Vite proxies API requests to Express. Keep the terminal open while using the application. Press **Ctrl + C** to stop both development processes.
 
-### 7. Build and test
+## Run in Visual Studio Code
 
-Create a production frontend build:
+1. Open the project folder in VS Code:
 
-```bash
-npm run build
-```
+   ~~~cmd
+   code .
+   ~~~
 
-Run the automated backend API tests:
+2. Select **Terminal → New Terminal**.
+3. Complete the environment, PostgreSQL, dependency installation, and migration steps above.
+4. Run npm run dev in the integrated terminal.
+5. Open http://localhost:5173 in your browser.
 
-```bash
-npm test
-```
+No separate frontend or backend terminal is needed when using the root development command.
 
-The API tests use an in-memory repository, so they do not need PostgreSQL. The actual application does require PostgreSQL.
+## PostgreSQL configuration
+
+The local Docker Compose service uses these development values:
+
+| Setting | Local value |
+| --- | --- |
+| Database | taskflow |
+| Username | taskflow |
+| Password | taskflow_dev_password |
+| Host | localhost |
+| Port | 5432 |
+
+The connection string in .env.example is:
+
+~~~env
+DATABASE_URL=postgresql://taskflow:taskflow_dev_password@localhost:5432/taskflow
+~~~
+
+For a locally installed or hosted PostgreSQL server, replace the connection string with the correct host, port, database, username, and password. Keep real credentials out of Git.
 
 ## REST API
 
-Base URL during local development: `http://localhost:4000/api`.
+Base URL during local development: http://localhost:4000/api
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/health` | Check API availability |
-| GET | `/tasks` | List tasks |
-| GET | `/tasks/:id` | Retrieve one task |
-| POST | `/tasks` | Create a task |
-| PATCH | `/tasks/:id` | Update a task |
-| DELETE | `/tasks/:id` | Delete a task |
+| GET | /health | API and database health |
+| GET | /tasks | List tasks |
+| GET | /tasks/summary | Task totals grouped by status |
+| GET | /tasks/:id | Retrieve one task |
+| POST | /tasks | Create a task |
+| PATCH | /tasks/:id | Update selected task fields |
+| DELETE | /tasks/:id | Delete a task |
+
+### List query parameters
+
+The list endpoint supports:
+
+- q — searches task titles and descriptions.
+- status — filters by todo, in_progress, or done.
+- priority — filters by low, medium, or high.
+- page — 1-based page number.
+- pageSize — number of records per page, up to 100.
+
+List responses include a data array and pagination metadata. Invalid request data returns HTTP 400. A task that does not exist returns HTTP 404. Successful deletion returns HTTP 204.
 
 ### Task fields
 
 | Field | Type | Rules |
 | --- | --- | --- |
-| `id` | Integer | Generated by PostgreSQL |
-| `title` | String | Required, 1–120 characters |
-| `description` | String | Optional, up to 1,000 characters |
-| `status` | String | `todo`, `in_progress`, or `done` |
-| `priority` | String | `low`, `medium`, or `high` |
-| `dueDate` | Date or null | Optional ISO date (`YYYY-MM-DD`) |
-| `createdAt` | Timestamp | Generated by PostgreSQL |
-| `updatedAt` | Timestamp | Maintained by PostgreSQL |
+| id | UUID | Generated by PostgreSQL |
+| title | String | Required, 1–120 characters |
+| description | String | Optional, up to 1,000 characters |
+| status | String | todo, in_progress, or done |
+| priority | String | low, medium, or high |
+| dueDate | Date or null | Optional YYYY-MM-DD date |
+| createdAt | Timestamp | Generated by PostgreSQL |
+| updatedAt | Timestamp | Updated when a task changes |
 
-Example request to create a task:
+Example request body for creating a task:
 
-```json
+~~~json
 {
   "title": "Prepare internship submission",
   "description": "Review the application and verify the README.",
@@ -221,66 +263,92 @@ Example request to create a task:
   "priority": "high",
   "dueDate": "2027-01-15"
 }
-```
+~~~
 
-The API validates request bodies and query parameters. Invalid requests receive a structured 400 response; missing resources receive 404 responses.
-
-## Configuration
-
-| Variable | Purpose | Local example |
-| --- | --- | --- |
-| `NODE_ENV` | Runtime environment | `development` |
-| `PORT` | Express server port | `4000` |
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://taskflow:taskflow_dev_password@localhost:5432/taskflow` |
-| `CLIENT_ORIGIN` | Allowed browser origin | `http://localhost:5173` |
-| `DATABASE_SSL` | Enable PostgreSQL TLS | `false` |
-
-Never commit a real `.env` file, production password, API key, or database credential.
+The same fields can be updated with PATCH. Send only the fields that need to change.
 
 ## How the application works
 
-1. React components render the dashboard and collect user actions.
-2. A custom React hook manages task data, loading state, and API mutations.
+1. React components render the dashboard, task list, filters, and create/edit dialog.
+2. The useTasks hook manages task data, summary data, loading state, errors, and mutations.
 3. The frontend API module sends HTTP requests to the Express REST API.
-4. Express routes validate incoming data before calling the repository layer.
-5. The PostgreSQL repository runs parameterized SQL statements.
-6. PostgreSQL persists the task records and returns the updated data.
+4. Express routes validate incoming data with Zod before calling the repository layer.
+5. The PostgreSQL repository executes parameterized SQL statements.
+6. PostgreSQL stores the task records and returns the updated data to the client.
 
-The code separates presentation, API communication, validation, routing, database access, and error handling so each layer has a clear responsibility.
+The server also provides an in-memory repository for isolated API tests. The actual application uses PostgreSQL.
+
+## Database model
+
+The tasks table contains:
+
+- UUID primary key.
+- Required task title and optional description.
+- Status and priority values protected by database check constraints.
+- Optional due date.
+- Creation and update timestamps.
+- Indexes for status, priority, and creation-date sorting.
+
+The initial schema is stored in:
+
+packages/server/src/db/migrations/001_create_tasks.sql
+
+The migration runner records each applied migration in schema_migrations.
 
 ## Security and engineering notes
 
-- SQL values are parameterized; request data is not concatenated into SQL statements.
-- Request bodies and query parameters are validated with explicit schemas.
+- SQL values are parameterized; user-provided values are never concatenated into SQL statements.
+- Request bodies, query parameters, date values, and UUID route parameters are validated.
 - Helmet supplies common HTTP security headers.
-- CORS only permits the configured frontend origin (and requests without an Origin header, such as local health checks).
-- API requests are rate limited and JSON request bodies have a size limit.
-- Errors return structured messages without exposing internal stack traces to clients.
-- Environment secrets are excluded from version control.
-- The sample application has no authentication or user/tenant separation. Do not expose it as a multi-user production service until authentication, authorization, ownership checks, production secrets, HTTPS, backups, and deployment-specific controls have been added.
+- CORS only permits origins configured in CLIENT_ORIGIN.
+- API requests are rate limited and JSON request bodies have a 20 KB size limit.
+- Centralized error handling returns structured messages without exposing stack traces or database internals.
+- PostgreSQL credentials are read from environment variables.
+- The database connection pool is closed during graceful server shutdown.
+- The API integration test uses an isolated in-memory repository and does not delete or modify local database records.
+
+## Tests and production build
+
+Run the API tests:
+
+~~~cmd
+npm test
+~~~
+
+Build the React frontend:
+
+~~~cmd
+npm run build
+~~~
+
+The API test verifies validation, task creation, listing, searching, reading, updating, summary counts, and deletion. It uses Supertest and the Node.js test runner, so it does not require a running PostgreSQL server.
+
+The GitHub Actions workflow additionally starts PostgreSQL, applies the actual database migration, runs the API tests, and builds the client on pushes and pull requests targeting main.
 
 ## Manual verification checklist
 
-- [ ] Start PostgreSQL and confirm it is healthy.
+- [ ] Start PostgreSQL and confirm that its health check is successful.
 - [ ] Run the database migration.
-- [ ] Start the frontend and backend.
-- [ ] Create a task with all fields.
+- [ ] Start the React and Express development servers.
+- [ ] Create a task with a title, description, priority, status, and due date.
 - [ ] Refresh the page and confirm that the task remains saved.
-- [ ] Edit the task and verify that changes persist.
-- [ ] Search by title and description.
+- [ ] Edit a task and confirm the changes persist.
+- [ ] Mark a task complete and move it back to to do.
+- [ ] Search by task title and description.
 - [ ] Filter by status and priority.
 - [ ] Delete a task and confirm it disappears.
 - [ ] Try invalid data and confirm the API returns a validation error.
-- [ ] Check the layout at desktop, tablet, and mobile widths.
-- [ ] Run `npm test` and `npm run build`.
+- [ ] Check the interface at desktop, tablet, and mobile widths.
+- [ ] Run npm test and npm run build.
 
 ## Troubleshooting
 
 **The API cannot connect to PostgreSQL**
 
-- Confirm Docker is running and `docker compose ps` reports the database as healthy.
-- Check that `DATABASE_URL` in the root `.env` matches the PostgreSQL service credentials and port.
-- Run `npm run db:migrate` after the database is available.
+- Confirm Docker Desktop is running.
+- Run docker compose ps and check that the database is healthy.
+- Confirm DATABASE_URL in the root .env file matches the database credentials and port.
+- Run npm run db:migrate after PostgreSQL is available.
 
 **The frontend cannot reach the API**
 
@@ -290,7 +358,14 @@ The code separates presentation, API communication, validation, routing, databas
 
 **A port is already in use**
 
-- Stop the process using port 4000 or 5173, or change the corresponding port configuration and development proxy.
+- Stop the process using port 4000 or 5173.
+- If you change the API port, also update the Vite proxy in packages/client/vite.config.js.
+
+## Deployment notes and limitations
+
+This is an educational, single-user CRUD application. It does **not** include user accounts, authentication, authorization, or per-user data isolation. Do not expose it as a public multi-user service or store sensitive information until those controls have been implemented.
+
+Before deployment, provision a managed PostgreSQL database, configure strong production secrets, set the exact front-end origin in CLIENT_ORIGIN, deploy the API and static client, run migrations as a release step, and enable HTTPS. Add authentication, authorization, and task ownership checks before supporting multiple users.
 
 ## Author
 
@@ -299,4 +374,4 @@ GitHub: https://github.com/Zhir-Error
 
 ---
 
-**Task:** Codveda Internship — Level 3 (Advanced), Task 1 — Build a Full-Stack CRUD Application
+**Task:** Codveda Internship — Level 3 (Advanced), Task  1 — Build a Full-Stack CRUD Application
