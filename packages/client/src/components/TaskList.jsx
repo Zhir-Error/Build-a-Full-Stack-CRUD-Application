@@ -1,6 +1,6 @@
 import { TaskItem } from "./TaskItem.jsx";
 
-export function TaskList({ tasks, loading, error, onToggle, onEdit, onDelete, onCreate }) {
+export function TaskList({ tasks, loading, error, onToggle, onEdit, onDelete, onCreate, onRetry }) {
   if (loading) {
     return (
       <div className="state-panel" aria-live="polite">
@@ -16,7 +16,9 @@ export function TaskList({ tasks, loading, error, onToggle, onEdit, onDelete, on
         <span className="state-symbol">!</span>
         <h3>We could not load your workspace.</h3>
         <p>{error}</p>
-        <button className="button button-quiet" type="button" onClick={() => window.location.reload()}>Try again</button>
+        <button className="button button-quiet" type="button" onClick={onRetry}>
+          Try again
+        </button>
       </div>
     );
   }
@@ -27,7 +29,9 @@ export function TaskList({ tasks, loading, error, onToggle, onEdit, onDelete, on
         <span className="empty-orbit" aria-hidden="true">✳</span>
         <h3>Your next good idea starts here.</h3>
         <p>No tasks match this view. Add a task or change your filters.</p>
-        <button className="button button-primary" type="button" onClick={onCreate}>Create your first task <span aria-hidden="true">↗</span></button>
+        <button className="button button-primary" type="button" onClick={onCreate}>
+          Create your first task <span aria-hidden="true">↗</span>
+        </button>
       </div>
     );
   }
