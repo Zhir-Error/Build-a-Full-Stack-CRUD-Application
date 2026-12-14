@@ -28,6 +28,8 @@ jobs:
       DATABASE_URL: postgresql://taskflow:taskflow_dev_password@localhost:5432/taskflow
       CLIENT_ORIGIN: http://localhost:5173
     steps:
+      - name: Configure Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out repository
         uses: actions/checkout@v7
         with:
