@@ -14,6 +14,15 @@ export function TaskForm({ task, onClose, onSubmit }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape" && !saving) onClose();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose, saving]);
+
+  useEffect(() => {
     setValues(task ? {
       title: task.title,
       description: task.description || "",
