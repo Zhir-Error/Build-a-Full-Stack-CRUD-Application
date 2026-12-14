@@ -1,0 +1,19 @@
+{
+  "name": "taskflow-full-stack-crud",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["packages/client", "packages/server"],
+  "scripts": {
+    "dev": "concurrently -k -n SERVER,CLIENT -c auto \"npm run dev --workspace @taskflow/server\" \"npm run dev --workspace @taskflow/client\"",
+    "db:migrate": "npm run db:migrate --workspace @taskflow/server",
+    "test": "npm test --workspace @taskflow/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
