@@ -39,6 +39,7 @@ export default function App() {
     summary,
     loading,
     error,
+    refresh,
     createTask,
     updateTask,
     removeTask
@@ -237,6 +238,7 @@ export default function App() {
             onEdit={openEditDialog}
             onDelete={handleDelete}
             onCreate={openCreateDialog}
+            onRetry={refresh}
           />
         </section>
 
